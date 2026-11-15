@@ -16,22 +16,19 @@ public class ArchiveWriter {
         try (DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(outputPath)))) {
             dos.write(MAGIC);
             dos.writeInt(VERSION);
-
             dos.writeInt(archive.getEntries().size());
 
             for (ArchiveEntry entry : archive.getEntries()) {
-                byte[] pathBytes = entry.getFilePath().toString().getBytes(StandardCharsets.UTF_8);
+                String relativePath = entry.getFilePath().getFileName().toString();
+                byte[] pathBytes = relativePath.getBytes(StandardCharsets.UTF_8);
+
                 byte[] rawData = Files.readAllBytes(entry.getFilePath());
                 byte[] compressedData = compression.compress(rawData);
 
                 dos.writeInt(pathBytes.length);
                 dos.write(pathBytes);
-
-                dos.writeLong(entry.getSize());
-
+                dos.writeLong(compressedData.length);
                 dos.writeLong(entry.getChecksum());
-
-                dos.writeInt(compressedData.length);
                 dos.write(compressedData);
             }
         }
