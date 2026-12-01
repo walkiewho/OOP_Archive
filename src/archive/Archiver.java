@@ -44,5 +44,16 @@ public class Archiver {
         } catch (IOException e) {
             System.err.println(e.getMessage());
         }
+
+        Compression lzw = new RleCompression();
+
+        try {
+            List<String> filesToArchive = Arrays.asList("test_folder", "file.txt");
+            archiver.createArchive(filesToArchive, "archive_lzw.myar", lzw);
+
+            archiver.extractArchive("archive.myar", "extracted_directory_lzw", rle);
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+        }
     }
 }

@@ -1,6 +1,7 @@
 package archive.compression;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.nio.charset.StandardCharsets;
@@ -15,14 +16,14 @@ public class LzwCompression implements Compression {
 
         Map<String, Integer> dictionary = new HashMap<>();
         for (int i = 0; i < 256; i++) {
-            dictionary.put(new String(new byte[]{(byte) i}, StandardCharsets.ISO_8859_1), i);
+            dictionary.put(new String(new byte[]{(byte) i}, StandardCharsets.UTF_8), i);
         }
 
         String w = "";
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         for (byte b : data) {
-            String k = w + new String(new byte[]{b}, StandardCharsets.ISO_8859_1);
+            String k = w + new String(new byte[]{b}, StandardCharsets.UTF_8);
             if (dictionary.containsKey(k)) {
                 w = k;
             } else {
@@ -35,10 +36,10 @@ public class LzwCompression implements Compression {
                 if (dictionary.size() == 65535) {
                     dictionary.clear();
                     for (int i = 0; i < 256; i++) {
-                        dictionary.put(new String(new byte[]{(byte) i}, StandardCharsets.ISO_8859_1), i);
+                        dictionary.put(new String(new byte[]{(byte) i}, StandardCharsets.UTF_8), i);
                     }
                 }
-                w = new String(new byte[]{b}, StandardCharsets.ISO_8859_1);
+                w = new String(new byte[]{b}, StandardCharsets.UTF_8);
             }
         }
 
@@ -62,7 +63,7 @@ public class LzwCompression implements Compression {
 
         Map<Integer, String> dictionary = new HashMap<>();
         for (int i = 0; i < 256; i++) {
-            dictionary.put(i, new String(new byte[]{(byte) i}, StandardCharsets.ISO_8859_1));
+            dictionary.put(i, new String(new byte[]{(byte) i}, StandardCharsets.UTF_8));
         }
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -74,7 +75,11 @@ public class LzwCompression implements Compression {
         }
 
         String w = dictionary.get(firstCode);
-        out.write(w.getBytes(StandardCharsets.ISO_8859_1));
+        try {
+            out.write(w.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
 
         while (i < data.length) {
             int code = (data[i++] & 0xFF) << 8 | (data[i++] & 0xFF);
@@ -83,22 +88,23 @@ public class LzwCompression implements Compression {
             if (dictionary.containsKey(code)) {
                 entry = dictionary.get(code);
             } else if (code == dictionary.size()) {
-                // Специальный случай LZW: код ссылается на последовательность, которая только что должна быть добавлена
                 entry = w + w.charAt(0);
             } else {
                 throw new IllegalArgumentException("Некорректный код сжатия: " + code);
             }
 
-            out.write(entry.getBytes(StandardCharsets.ISO_8859_1));
+            try {
+                out.write(entry.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
 
-            // Добавляем новую запись в словарь декодера
             dictionary.put(dictionary.size(), w + entry.charAt(0));
-
-            // Синхронная очистка словаря при достижении лимита
+            
             if (dictionary.size() == 65535) {
                 dictionary.clear();
                 for (int j = 0; j < 256; j++) {
-                    dictionary.put(j, new String(new byte[]{(byte) j}, StandardCharsets.ISO_8859_1));
+                    dictionary.put(j, new String(new byte[]{(byte) j}, StandardCharsets.UTF_8));
                 }
             }
 
