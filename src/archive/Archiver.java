@@ -24,12 +24,16 @@ public class Archiver {
 
         ArchiveWriter writer = new ArchiveWriter();
         writer.write(archive, compression, outputPath);
+
+        System.out.println("Архив создан в " + outputPath);
     }
 
     public void extractArchive(String archivePath, String outputDir, Compression compression) throws IOException {
         ArchiveReader reader = new ArchiveReader();
         FileExtractor extractor = new FileExtractor(Paths.get(outputDir));
         reader.readAndExtract(archivePath, compression, extractor);
+
+        System.out.println("Архив распакован в " + outputDir);
     }
 
     public static void main(String[] args) {
@@ -39,11 +43,8 @@ public class Archiver {
         try {
             List<String> filesToArchive = Arrays.asList("test_folder", "file.txt");
             archiver.createArchive(filesToArchive, "archive.myar", rle);
-            System.out.println("Архив создан");
 
             archiver.extractArchive("archive.myar", "extracted_directory", rle);
-            System.out.println("Архив распакован");
-
         } catch (IOException e) {
             System.err.println(e.getMessage());
         }

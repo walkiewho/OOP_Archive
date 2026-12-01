@@ -18,12 +18,14 @@ public class FileCollector {
             if (Files.isDirectory(path)) {
                 Files.walk(path).filter(Files::isRegularFile).forEach(p -> {
                     try {
+                        System.out.println("Добавлен файл " + p);
                         entries.add(new ArchiveEntry(p.toString()));
                     } catch (IOException e) {
                         throw new UncheckedIOException(e);
                     }
                 });
             } else {
+                System.out.println("Добавлен файл " + pathStr);
                 entries.add(new ArchiveEntry(pathStr));
             }
         }

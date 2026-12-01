@@ -20,7 +20,6 @@ public class ArchiveWriter {
 
             for (ArchiveEntry entry : archive.getEntries()) {
                 String relativePath = entry.getFilePath().toString();
-                System.out.println(relativePath);
                 byte[] pathBytes = relativePath.getBytes(StandardCharsets.UTF_8);
 
                 byte[] rawData = Files.readAllBytes(entry.getFilePath());

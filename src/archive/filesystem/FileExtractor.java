@@ -11,6 +11,7 @@ public class FileExtractor {
         this.outputDir = outputDir;
     }
 
+    // В FileExtractor.java
     public void extractFile(String relativePath, byte[] data) throws IOException {
         Path target = outputDir.resolve(relativePath);
         Files.createDirectories(target.getParent());
