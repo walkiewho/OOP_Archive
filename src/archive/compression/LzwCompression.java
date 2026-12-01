@@ -13,7 +13,6 @@ public class LzwCompression implements Compression {
             return new byte[0];
         }
 
-        // Инициализация словаря всеми возможными однобайтовыми значениями (0-255)
         Map<String, Integer> dictionary = new HashMap<>();
         for (int i = 0; i < 256; i++) {
             dictionary.put(new String(new byte[]{(byte) i}, StandardCharsets.ISO_8859_1), i);
@@ -27,15 +26,12 @@ public class LzwCompression implements Compression {
             if (dictionary.containsKey(k)) {
                 w = k;
             } else {
-                // Записываем код для известной последовательности (16 бит, старший байт первый)
                 int code = dictionary.get(w);
                 out.write(code >> 8);
                 out.write(code & 0xFF);
 
-                // Добавляем новую последовательность в словарь
                 dictionary.put(k, dictionary.size());
 
-                // Защита от переполнения 16-битного кода (макс. 65535)
                 if (dictionary.size() == 65535) {
                     dictionary.clear();
                     for (int i = 0; i < 256; i++) {
@@ -46,7 +42,6 @@ public class LzwCompression implements Compression {
             }
         }
 
-        // Записываем код для последней оставшейся последовательности
         if (!w.isEmpty()) {
             int code = dictionary.get(w);
             out.write(code >> 8);
@@ -65,7 +60,6 @@ public class LzwCompression implements Compression {
             throw new IllegalArgumentException("Некорректная длина сжатых данных: ожидается четное количество байт");
         }
 
-        // Инициализация словаря декодера аналогично кодеру
         Map<Integer, String> dictionary = new HashMap<>();
         for (int i = 0; i < 256; i++) {
             dictionary.put(i, new String(new byte[]{(byte) i}, StandardCharsets.ISO_8859_1));
@@ -73,8 +67,7 @@ public class LzwCompression implements Compression {
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int i = 0;
-
-        // Чтение первого кода
+        
         int firstCode = (data[i++] & 0xFF) << 8 | (data[i++] & 0xFF);
         if (!dictionary.containsKey(firstCode)) {
             throw new IllegalArgumentException("Некорректный первый код сжатия: " + firstCode);
