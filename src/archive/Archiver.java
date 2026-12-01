@@ -15,12 +15,8 @@ public class Archiver {
 
     public void createArchive(List<String> inputPaths, String outputPath, Compression compression) throws IOException {
         FileCollector collector = new FileCollector();
-        List<ArchiveEntry> entries = collector.collect(inputPaths);
 
-        Archive archive = new Archive();
-        for (ArchiveEntry entry : entries) {
-            archive.addEntry(entry);
-        }
+        Archive archive = collector.collect(inputPaths);
 
         ArchiveWriter writer = new ArchiveWriter();
         writer.write(archive, compression, outputPath);

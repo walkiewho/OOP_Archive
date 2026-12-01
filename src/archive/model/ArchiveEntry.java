@@ -26,11 +26,6 @@ public class ArchiveEntry {
         }
     }
 
-
-    private long getFileSize() throws IOException {
-        return Files.size(this.filePath);
-    }
-
     public Path getFilePath() { return filePath; }
     public long getChecksum() { return checksum; }
 }
